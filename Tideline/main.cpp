@@ -1,5 +1,6 @@
 #include "main.h"
 #include "player.h"
+#include "PhysicsObject.h"
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <iostream>
@@ -20,9 +21,12 @@ int main() {
 	Player player(player_sprite_sheet, 640, 300);
 	player.setIdle();
 
+	PhysicsObject box(300.f, 100.f, 26 * 2.f, 26 * 2.f);
+
 	Vector2f control_speed(0.0f, 0.0f);
 	std::vector<Tile> tiles;
 	tiles.emplace_back(0.f, 640.f, 1080.f, 64.f);
+	tiles.emplace_back(20.f, 640-64.f, 64.f, 64.f);
 
 	while (window.isOpen()) {
 		float delta_time = clock.restart().asSeconds();
@@ -50,7 +54,7 @@ int main() {
 				}
 				else if (keyPressed->code == Keyboard::Key::Space) {
 					if (player.grounded) {
-						player.velocity.y = -1200.f;
+						player.velocity.y = -800.f;
 						player.grounded = false;
 						player.setJump();
 					}
@@ -68,8 +72,16 @@ int main() {
 		player.update(delta_time, tiles);
 		player.animate(delta_time);
 
+		box.update(delta_time, tiles);
+
 		window.clear(Color::White);
 		player.draw(window);
+		window.draw(box.sprite);
+
+		for (const auto& tile : tiles) {
+			window.draw(tile.sprite);
+		}
+
 		window.display();
 	}
 }

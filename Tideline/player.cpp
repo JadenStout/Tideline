@@ -15,7 +15,6 @@ Player::Player(const Texture& sprite_sheet, float x, float y): sprite(sprite_she
 void Player::update(float delta_time, const std::vector<Tile>& tiles) {
 	velocity.y += 2000.f * delta_time;
 
-	// Move and resolve X
 	position.x += velocity.x * delta_time;
 	updateCollisionBox();
 
@@ -35,7 +34,6 @@ void Player::update(float delta_time, const std::vector<Tile>& tiles) {
 		}
 	}
 
-	// Move and resolve Y
 	grounded = false;
 
 	position.y += velocity.y * delta_time;
@@ -48,6 +46,7 @@ void Player::update(float delta_time, const std::vector<Tile>& tiles) {
 			if (velocity.y > 0.f) {
 				position.y -= overlap->size.y;
 				velocity.y = 0.f;
+				jump_animation_playing = false;
 				grounded = true;
 			}
 			else if (velocity.y < 0.f) {
@@ -59,7 +58,6 @@ void Player::update(float delta_time, const std::vector<Tile>& tiles) {
 		}
 	}
 
-	// Update sprite after physics is finished
 	sprite.setTextureRect(IntRect(frame_pos, frame_size));
 
 	sprite.setOrigin({
