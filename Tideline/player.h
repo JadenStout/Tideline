@@ -1,17 +1,21 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include <vector>
+#include "tile.h"
+
 using namespace sf;
 
-class player
+class Player
 {
 public :
-	player(const Texture& sprite_sheet, float x, float y);
+	Player(const Texture& sprite_sheet, float x, float y);
 
-	void update(float delta_time);
+	void update(float delta_time, const std::vector<Tile>& tiles);
 	void move(float x, float y);
 	void animate(float delta_time);
 	void draw(RenderWindow& window);
+	void updateCollisionBox();
 	void setWalk();
 	void setCrouch();
 	void setJump();
@@ -27,10 +31,12 @@ public :
 	Vector2i frame_pos;
 	Vector2i frame_size;
 
-private:
+	Vector2f velocity;
 	Sprite sprite;
 	Vector2f position;
-	Vector2f velocity;
 
-	FloatRect collisionRect;
+	bool grounded = false;
+
+	FloatRect collision_box;
+	Vector2f collision_size = Vector2f(26*2.f, 38*2.f);
 };
