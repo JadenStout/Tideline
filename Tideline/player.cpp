@@ -1,4 +1,5 @@
 #include "Player.h"
+#include <iostream>
 
 Player::Player(const Texture& sprite_sheet, float x, float y): sprite(sprite_sheet) {
 	position = Vector2f(x, y);
@@ -10,9 +11,12 @@ Player::Player(const Texture& sprite_sheet, float x, float y): sprite(sprite_she
 	sprite.setScale(Vector2f(2.f, 2.f));
 
 	updateCollisionBox();
+
+	pick_up_range = 20;
 }
 
-void Player::update(float delta_time, const std::vector<Tile>& tiles) {
+void Player::update(PhysicsObject& entity ,float delta_time, const std::vector<Tile>& tiles) {
+	updateBox(entity);
 	velocity.y += 2000.f * delta_time;
 
 	position.x += velocity.x * delta_time;
@@ -103,6 +107,20 @@ void Player::updateCollisionBox() {
 	};
 
 	collision_box.size = collision_size;
+}
+
+void Player::updateBox(PhysicsObject& entity) {
+	if (!entity.in_inventory)
+		return;
+
+	entity.position.y = position.y + entity.inventory_offset_y;
+
+	if (flip < 0) {
+		entity.position.x = position.x + entity.inventory_offset_x - entity.collision_size.x;
+	}
+	else {
+		entity.position.x = position.x + entity.inventory_offset_x;
+	}
 }
 
 void Player::draw(RenderWindow& window) {

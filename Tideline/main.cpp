@@ -14,14 +14,20 @@ int main() {
 	Clock clock;
 
 	Texture player_sprite_sheet;
+	Texture box_sprite;
+
+	bool pick_up_key_buffer = true;
 
 	if (!player_sprite_sheet.loadFromFile("assets/player_sprite_sheet.png"))
+		return -1;
+	
+	if (!box_sprite.loadFromFile("assets/package.png"))
 		return -1;
 
 	Player player(player_sprite_sheet, 640, 300);
 	player.setIdle();
 
-	PhysicsObject box(300.f, 100.f, 26 * 2.f, 26 * 2.f);
+	PhysicsObject box(box_sprite, 300.f, 100.f, 52.f, 40.f);
 
 	Vector2f control_speed(0.0f, 0.0f);
 	std::vector<Tile> tiles;
@@ -39,12 +45,32 @@ int main() {
 				window.close();
 			}
 
+			if (const auto* mouseEvent = event->getIf<Event::MouseButtonPressed>())
+			{
+				if (mouseEvent->button == Mouse::Button::Left)
+				{
+					Vector2i mouse_pos = mouseEvent->position;
+
+					if (box.sprite.getGlobalBounds().contains(Vector2f(mouse_pos)))
+					{
+						box.in_inventory = not box.in_inventory;
+					}
+				}
+			}
+
 			if (const auto* keyPressed = event->getIf<Event::KeyPressed>()) {
 				if (keyPressed->code == Keyboard::Key::D) {
 					if (!player.jump_animation_playing)
 						player.setWalk();
 					control_speed.x = 300;
 					player.flip = 1;
+				}
+				if (keyPressed->code == Keyboard::Key::E) {
+					if (pick_up_key_buffer && (player.collision_box.contains(box.position))) {
+						box.in_inventory = not box.in_inventory;
+						pick_up_key_buffer = false;
+					}
+					
 				}
 				else if (keyPressed->code == Keyboard::Key::A) {
 					if (!player.jump_animation_playing)
@@ -60,6 +86,12 @@ int main() {
 					}
 				}
 			}
+
+			if (const auto* keyReleased = event->getIf<Event::KeyReleased>()) {
+				if (keyReleased->code == Keyboard::Key::E) {
+					pick_up_key_buffer = true;
+				}
+			}
 		}
 
 		if ((!Keyboard::isKeyPressed(Keyboard::Key::D) && !Keyboard::isKeyPressed(Keyboard::Key::A))) {
@@ -69,14 +101,14 @@ int main() {
 		}
 
 		player.velocity.x = control_speed.x;
-		player.update(delta_time, tiles);
+		player.update(box, delta_time, tiles);
 		player.animate(delta_time);
 
 		box.update(delta_time, tiles);
 
 		window.clear(Color::White);
 		player.draw(window);
-		window.draw(box.sprite);
+		box.draw(window);
 
 		for (const auto& tile : tiles) {
 			window.draw(tile.sprite);

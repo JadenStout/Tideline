@@ -1,15 +1,16 @@
 #include "PhysicsObject.h"
 
-PhysicsObject::PhysicsObject(float x, float y, float w, float h): position(x, y), velocity(0.f, 0.f), grounded(false), collision_size(w, h) {
+PhysicsObject::PhysicsObject(const Texture& texture, float x, float y, float w, float h): in_inventory(false), position(x, y), velocity(0.f, 0.f), grounded(false), collision_size(w, h), sprite(texture) {
 	sprite.setPosition(position);
-	sprite.setSize(collision_size);
-	sprite.setFillColor(Color::Black);
-
 	updateCollisionBox();
+
+	inventory_offset_x = 0;
+	inventory_offset_y = -10;
 }
 
 void PhysicsObject::update(float delta_time, const std::vector<Tile>& tiles) {
-	velocity.y += 2000.f * delta_time;
+	if (!in_inventory)
+		velocity.y += 2000.f * delta_time;
 
 	position.x += velocity.x * delta_time;
 	updateCollisionBox();
@@ -63,4 +64,8 @@ void PhysicsObject::updateCollisionBox() {
 	};
 
 	collision_box.size = collision_size;
+}
+
+void PhysicsObject::draw(RenderWindow& window) {
+	window.draw(sprite);
 }

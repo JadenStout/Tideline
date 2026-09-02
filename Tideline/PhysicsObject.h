@@ -8,15 +8,17 @@ using namespace sf;
 class PhysicsObject
 {
 public:
-	PhysicsObject(float x, float y, float w, float h);
+	PhysicsObject(const Texture& sprite_sheet, float x, float y, float w, float h);
 	void update(float delta_time, const std::vector<Tile>& tiles);
 	void updateCollisionBox();
+	void draw(RenderWindow& window);
 
+	bool in_inventory;
 	float inventory_offset_x;
 	float inventory_offset_y;
 
 	Vector2f velocity;
-	RectangleShape sprite;
+	Sprite sprite;
 	Vector2f position;
 
 	bool grounded = false;

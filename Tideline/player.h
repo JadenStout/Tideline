@@ -3,6 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 #include "tile.h"
+#include "PhysicsObject.h"
 
 using namespace sf;
 
@@ -11,10 +12,11 @@ class Player
 public :
 	Player(const Texture& sprite_sheet, float x, float y);
 
-	void update(float delta_time, const std::vector<Tile>& tiles);
+	void update(PhysicsObject& entity, float delta_time, const std::vector<Tile>& tiles);
 	void move(float x, float y);
 	void animate(float delta_time);
 	void draw(RenderWindow& window);
+	void updateBox(PhysicsObject& entity);
 	void updateCollisionBox();
 	void setWalk();
 	void setCrouch();
@@ -39,4 +41,7 @@ public :
 
 	FloatRect collision_box;
 	Vector2f collision_size = Vector2f(26*2.f, 38*2.f);
+
+	int pick_up_range;
+
 };
