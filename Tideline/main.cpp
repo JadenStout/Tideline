@@ -10,6 +10,9 @@
 using namespace sf;
 
 int main() {
+	
+	// Initialization of important runtime variables
+
 	RenderWindow window(VideoMode({ 1080, 640 }), "Tideline");
 	Clock clock;
 
@@ -34,17 +37,20 @@ int main() {
 	tiles.emplace_back(0.f, 640.f, 1080.f, 64.f);
 	tiles.emplace_back(20.f, 640-64.f, 64.f, 64.f);
 
+	// Main runtime loop
 	while (window.isOpen()) {
 		float delta_time = clock.restart().asSeconds();
 
 		if (delta_time > 0.05f)
 			delta_time = 0.05f;
 
+		// Main event loop
 		while (const std::optional event = window.pollEvent()) {
 			if (event->is<Event::Closed>()) {
 				window.close();
 			}
 
+			// Mouse button events
 			if (const auto* mouseEvent = event->getIf<Event::MouseButtonPressed>())
 			{
 				if (mouseEvent->button == Mouse::Button::Left)
@@ -58,25 +64,26 @@ int main() {
 				}
 			}
 
+			// KeyPressed events
 			if (const auto* keyPressed = event->getIf<Event::KeyPressed>()) {
+				// Movement keys D, A, Space, pick  up key E
 				if (keyPressed->code == Keyboard::Key::D) {
 					if (!player.jump_animation_playing)
 						player.setWalk();
 					control_speed.x = 300;
 					player.flip = 1;
 				}
-				if (keyPressed->code == Keyboard::Key::E) {
-					if (pick_up_key_buffer && (player.collision_box.contains(box.position))) {
-						box.in_inventory = not box.in_inventory;
-						pick_up_key_buffer = false;
-					}
-					
-				}
 				else if (keyPressed->code == Keyboard::Key::A) {
 					if (!player.jump_animation_playing)
 						player.setWalk();
 					control_speed.x = -300;
 					player.flip = -1;
+				}
+				else  if (keyPressed->code == Keyboard::Key::E) {
+					if (pick_up_key_buffer && (player.collision_box.contains(box.position))) {
+						box.in_inventory = not box.in_inventory;
+						pick_up_key_buffer = false;
+					}
 				}
 				else if (keyPressed->code == Keyboard::Key::Space) {
 					if (player.grounded) {
@@ -87,6 +94,7 @@ int main() {
 				}
 			}
 
+			// KeyReleased events
 			if (const auto* keyReleased = event->getIf<Event::KeyReleased>()) {
 				if (keyReleased->code == Keyboard::Key::E) {
 					pick_up_key_buffer = true;
@@ -94,12 +102,14 @@ int main() {
 			}
 		}
 
+		// Animation state change
 		if ((!Keyboard::isKeyPressed(Keyboard::Key::D) && !Keyboard::isKeyPressed(Keyboard::Key::A))) {
 			control_speed.x = 0;
 			if (!player.jump_animation_playing)
 				player.setIdle();
 		}
 
+		// Update and drawing
 		player.velocity.x = control_speed.x;
 		player.update(box, delta_time, tiles);
 		player.animate(delta_time);

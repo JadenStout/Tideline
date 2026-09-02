@@ -2,6 +2,7 @@
 #include <iostream>
 
 Player::Player(const Texture& sprite_sheet, float x, float y): sprite(sprite_sheet) {
+	// Initialized variables for the player
 	position = Vector2f(x, y);
 	velocity = Vector2f(0.f, 0.f);
 
@@ -16,16 +17,19 @@ Player::Player(const Texture& sprite_sheet, float x, float y): sprite(sprite_she
 }
 
 void Player::update(PhysicsObject& entity ,float delta_time, const std::vector<Tile>& tiles) {
+	// Gravity is Universally 2000.f * delta_time
 	updateBox(entity);
 	velocity.y += 2000.f * delta_time;
 
 	position.x += velocity.x * delta_time;
 	updateCollisionBox();
 
+	// Horizontal Collision
 	for (const auto& tile : tiles) {
+		// Testing overlaps
 		if (auto overlap =
 			collision_box.findIntersection(tile.collisionRect)) {
-
+			// Setting velocity based off direction
 			if (velocity.x > 0.f) {
 				position.x -= overlap->size.x;
 			}
@@ -43,10 +47,13 @@ void Player::update(PhysicsObject& entity ,float delta_time, const std::vector<T
 	position.y += velocity.y * delta_time;
 	updateCollisionBox();
 
+	// Vertical COllision
 	for (const auto& tile : tiles) {
+		// Same overlap as before
 		if (auto overlap =
 			collision_box.findIntersection(tile.collisionRect)) {
 
+			// Setting velocity based off vertical direction
 			if (velocity.y > 0.f) {
 				position.y -= overlap->size.y;
 				velocity.y = 0.f;
@@ -62,6 +69,7 @@ void Player::update(PhysicsObject& entity ,float delta_time, const std::vector<T
 		}
 	}
 
+	// sets the viewing area on the player_sprite_sheet
 	sprite.setTextureRect(IntRect(frame_pos, frame_size));
 
 	sprite.setOrigin({
@@ -77,12 +85,14 @@ void Player::update(PhysicsObject& entity ,float delta_time, const std::vector<T
 	sprite.setPosition(position);
 }
 void Player::move(float x, float y) {
+	// Moves the player
 	position.x += x;
 	position.y += y;
 	sprite.setPosition(position);
 }
 
 void Player::animate(float delta_time) {
+	// updates animation states based off frame index
 	if (frame_index > frames) {
 		if (jump_animation_playing) {
 			jump_animation_playing = false;
@@ -96,11 +106,15 @@ void Player::animate(float delta_time) {
 		frame_index = 0;
 	}
 
+    // Caclulates the current frame
 	frame_index += frame_speed * delta_time;
+
+	// Casts the frames number on the horizontal axis to an integer
 	frame_pos.x = static_cast<int>(frame_index) * frame_size.x;
 }
 
 void Player::updateCollisionBox() {
+	// Sets the players collision box to infront of the texture
 	collision_box.position = {
 		position.x - collision_size.x / 2.f,
 		position.y - collision_size.y / 2.f
@@ -110,6 +124,7 @@ void Player::updateCollisionBox() {
 }
 
 void Player::updateBox(PhysicsObject& entity) {
+	// updates the boxes position based off of variables in the PhysicsObejct class
 	if (!entity.in_inventory)
 		return;
 
@@ -123,6 +138,7 @@ void Player::updateBox(PhysicsObject& entity) {
 	}
 }
 
+// The rest of the functions are based off of initialized variables
 void Player::draw(RenderWindow& window) {
 	window.draw(sprite);
 }

@@ -1,6 +1,14 @@
 #include "PhysicsObject.h"
 
-PhysicsObject::PhysicsObject(const Texture& texture, float x, float y, float w, float h): in_inventory(false), position(x, y), velocity(0.f, 0.f), grounded(false), collision_size(w, h), sprite(texture) {
+PhysicsObject::PhysicsObject(const Texture& texture, float x, float y, float w, float h):
+	in_inventory(false),
+	position(x, y),
+	velocity(0.f, 0.f),
+	grounded(false),
+	collision_size(w, h),
+	sprite(texture) {
+
+	// Initalized variables
 	sprite.setPosition(position);
 	updateCollisionBox();
 
@@ -9,12 +17,14 @@ PhysicsObject::PhysicsObject(const Texture& texture, float x, float y, float w, 
 }
 
 void PhysicsObject::update(float delta_time, const std::vector<Tile>& tiles) {
+	// As seen in Player.cpp comments universal gravity is 2000.f * delta_time
 	if (!in_inventory)
 		velocity.y += 2000.f * delta_time;
 
 	position.x += velocity.x * delta_time;
 	updateCollisionBox();
 
+	// Horizontal Collision
 	for (const auto& tile : tiles) {
 		if (auto overlap =
 			collision_box.findIntersection(tile.collisionRect)) {
@@ -35,7 +45,8 @@ void PhysicsObject::update(float delta_time, const std::vector<Tile>& tiles) {
 
 	position.y += velocity.y * delta_time;
 	updateCollisionBox();
-
+	
+	// Vertical Collision
 	for (const auto& tile : tiles) {
 		if (auto overlap =
 			collision_box.findIntersection(tile.collisionRect)) {
@@ -58,6 +69,7 @@ void PhysicsObject::update(float delta_time, const std::vector<Tile>& tiles) {
 }
 
 void PhysicsObject::updateCollisionBox() {
+	// Updates the collision box to be the exact image size of the box ( might change )
 	collision_box.position = {
 		position.x,
 		position.y
@@ -66,6 +78,7 @@ void PhysicsObject::updateCollisionBox() {
 	collision_box.size = collision_size;
 }
 
+// Basic draw function
 void PhysicsObject::draw(RenderWindow& window) {
 	window.draw(sprite);
 }
