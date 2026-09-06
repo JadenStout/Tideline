@@ -35,7 +35,12 @@ int main() {
 	Vector2f control_speed(0.0f, 0.0f);
 	std::vector<Tile> tiles;
 	tiles.emplace_back(0.f, 640.f, 1080.f, 64.f);
-	tiles.emplace_back(20.f, 640-64.f, 64.f, 64.f);
+
+	float tile_size = 64.f;
+	RectangleShape tile_preview({ 64.f, 64.f });
+	tile_preview.setFillColor(Color(255, 0, 0, 70)); // transparent red
+	tile_preview.setOutlineColor(Color(180, 0, 0, 150));
+	tile_preview.setOutlineThickness(2.f);
 
 	// Main runtime loop
 	while (window.isOpen()) {
@@ -44,22 +49,46 @@ int main() {
 		if (delta_time > 0.05f)
 			delta_time = 0.05f;
 
+		Vector2f mouse_world =
+			window.mapPixelToCoords(Mouse::getPosition(window));
+
+		Vector2f grid_position(
+			std::floor(mouse_world.x / tile_size) * tile_size,
+			std::floor(mouse_world.y / tile_size) * tile_size
+		);
+
+		tile_preview.setPosition(grid_position);
+
 		// Main event loop
 		while (const std::optional event = window.pollEvent()) {
 			if (event->is<Event::Closed>()) {
 				window.close();
 			}
 
-			// Mouse button events
-			if (const auto* mouseEvent = event->getIf<Event::MouseButtonPressed>())
-			{
-				if (mouseEvent->button == Mouse::Button::Left)
-				{
-					Vector2i mouse_pos = mouseEvent->position;
+			if (const auto* mousePressed = event->getIf<Event::MouseButtonPressed>()) {
+				if (mousePressed->button == Mouse::Button::Left) {
+					bool tile_already_exists = false;
 
-					if (box.sprite.getGlobalBounds().contains(Vector2f(mouse_pos)))
-					{
-						box.in_inventory = not box.in_inventory;
+					for (const auto& tile : tiles) {
+						if (tile.sprite.getPosition() == grid_position) {
+							tile_already_exists = true;
+							break;
+						}
+					}
+
+					// Keeps placement inside the game window and prevents duplicates
+					if (!tile_already_exists &&
+						grid_position.x >= 0.f &&
+						grid_position.y >= 0.f &&
+						grid_position.x < 1080.f &&
+						grid_position.y < 640.f) {
+
+						tiles.emplace_back(
+							grid_position.x,
+							grid_position.y,
+							tile_size,
+							tile_size
+						);
 					}
 				}
 			}
@@ -80,7 +109,7 @@ int main() {
 					player.flip = -1;
 				}
 				else  if (keyPressed->code == Keyboard::Key::E) {
-					if (pick_up_key_buffer && (player.collision_box.contains(box.position))) {
+					if (pick_up_key_buffer && player.collision_box.findIntersection(box.collision_box)) {
 						box.in_inventory = not box.in_inventory;
 						pick_up_key_buffer = false;
 					}
@@ -119,6 +148,8 @@ int main() {
 		window.clear(Color::White);
 		player.draw(window);
 		box.draw(window);
+
+		window.draw(tile_preview);
 
 		for (const auto& tile : tiles) {
 			window.draw(tile.sprite);

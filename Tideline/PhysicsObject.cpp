@@ -19,7 +19,7 @@ PhysicsObject::PhysicsObject(const Texture& texture, float x, float y, float w, 
 void PhysicsObject::update(float delta_time, const std::vector<Tile>& tiles) {
 	// As seen in Player.cpp comments universal gravity is 2000.f * delta_time
 	if (!in_inventory)
-		velocity.y += 1000.f * delta_time;
+		velocity.y += 2000.f * delta_time;
 
 	position.x += velocity.x * delta_time;
 	updateCollisionBox();
