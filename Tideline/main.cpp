@@ -9,6 +9,126 @@
 
 using namespace sf;
 
+void handleKeyPressed( // We have to take in all the variables from the old code
+	const sf::Event::KeyPressed& keyPressed,
+	Player& player,
+	Vector2f& control_speed, 
+	bool& pick_up_key_buffer,
+	PhysicsObject& box
+) {
+
+	// Movement keys D, A, Space, pick  up key E
+	if (keyPressed.code == Keyboard::Key::D) { // we had to change keyPressed-> to keyPressed. because its no longer a pointer
+		if (!player.jump_animation_playing)
+			player.setWalk();
+		control_speed.x = 300;
+		player.flip = 1;
+	}
+	else if (keyPressed.code == Keyboard::Key::A) {
+		if (!player.jump_animation_playing)
+			player.setWalk();
+		control_speed.x = -300;
+		player.flip = -1;
+	}
+	else  if (keyPressed.code == Keyboard::Key::E) {
+		if (pick_up_key_buffer && player.collision_box.findIntersection(box.collision_box)) {
+			box.in_inventory = not box.in_inventory;
+			pick_up_key_buffer = false;
+		}
+	}
+	else if (keyPressed.code == Keyboard::Key::Space) {
+		if (player.grounded) {
+			player.velocity.y = -800.f;
+			player.grounded = false;
+			player.setJump();
+		}
+	}
+}
+
+void handleKeyReleased(
+	const sf::Event::KeyReleased& keyReleased,
+	bool& pick_up_key_buffer
+) {
+	if (keyReleased.code == sf::Keyboard::Key::E) {
+		pick_up_key_buffer = true;
+	}
+}
+
+void handleMousePressed(
+	const sf::Event::MouseButtonPressed& mousePressed,
+	const sf::Vector2f& grid_position,
+	std::vector<Tile>& tiles,
+	float tile_size
+) {
+	if (mousePressed.button != sf::Mouse::Button::Left)
+		return;
+
+	bool tile_already_exists = false;
+
+	for (const auto& tile : tiles) {
+		if (tile.sprite.getPosition() == grid_position) {
+			tile_already_exists = true;
+			break;
+		}
+	}
+
+	bool inside_window =
+		grid_position.x >= 0.f &&
+		grid_position.y >= 0.f &&
+		grid_position.x < 1080.f &&
+		grid_position.y < 640.f;
+
+	if (!tile_already_exists && inside_window) { // emplace_back() just adds a new tile to the tiles list.
+		tiles.emplace_back(
+			grid_position.x,
+			grid_position.y,
+			tile_size,
+			tile_size
+		);
+	}
+}
+
+void handleEvents(
+	sf::RenderWindow& window,
+	Player& player,
+	PhysicsObject& box,
+	sf::Vector2f& control_speed,
+	bool& pick_up_key_buffer,
+	const sf::Vector2f& grid_position,
+	std::vector<Tile>& tiles,
+	float tile_size
+) {
+	while (const std::optional event = window.pollEvent()) {
+		if (event->is<sf::Event::Closed>()) {
+			window.close();
+		}
+
+		if (const auto* mousePressed =
+			event->getIf<sf::Event::MouseButtonPressed>()) {
+
+			handleMousePressed(*mousePressed, grid_position, tiles, tile_size);
+		}
+
+		if (const auto* keyPressed =
+			event->getIf<sf::Event::KeyPressed>()) {
+
+			handleKeyPressed(
+				*keyPressed,
+				player,
+				control_speed,
+				pick_up_key_buffer,
+				box
+			);
+		}
+
+		if (const auto* keyReleased =
+			event->getIf<sf::Event::KeyReleased>()) {
+
+			handleKeyReleased(*keyReleased, pick_up_key_buffer);
+		}
+	}
+}
+
 int main() {
 	
 	// Initialization of important runtime variables
@@ -59,77 +179,7 @@ int main() {
 
 		tile_preview.setPosition(grid_position);
 
-		// Main event loop
-		while (const std::optional event = window.pollEvent()) {
-			if (event->is<Event::Closed>()) {
-				window.close();
-			}
-
-			if (const auto* mousePressed = event->getIf<Event::MouseButtonPressed>()) {
-				if (mousePressed->button == Mouse::Button::Left) {
-					bool tile_already_exists = false;
-
-					for (const auto& tile : tiles) {
-						if (tile.sprite.getPosition() == grid_position) {
-							tile_already_exists = true;
-							break;
-						}
-					}
-
-					// Keeps placement inside the game window and prevents duplicates
-					if (!tile_already_exists &&
-						grid_position.x >= 0.f &&
-						grid_position.y >= 0.f &&
-						grid_position.x < 1080.f &&
-						grid_position.y < 640.f) {
-
-						tiles.emplace_back(
-							grid_position.x,
-							grid_position.y,
-							tile_size,
-							tile_size
-						);
-					}
-				}
-			}
-
-			// KeyPressed events
-			if (const auto* keyPressed = event->getIf<Event::KeyPressed>()) {
-				// Movement keys D, A, Space, pick  up key E
-				if (keyPressed->code == Keyboard::Key::D) {
-					if (!player.jump_animation_playing)
-						player.setWalk();
-					control_speed.x = 300;
-					player.flip = 1;
-				}
-				else if (keyPressed->code == Keyboard::Key::A) {
-					if (!player.jump_animation_playing)
-						player.setWalk();
-					control_speed.x = -300;
-					player.flip = -1;
-				}
-				else  if (keyPressed->code == Keyboard::Key::E) {
-					if (pick_up_key_buffer && player.collision_box.findIntersection(box.collision_box)) {
-						box.in_inventory = not box.in_inventory;
-						pick_up_key_buffer = false;
-					}
-				}
-				else if (keyPressed->code == Keyboard::Key::Space) {
-					if (player.grounded) {
-						player.velocity.y = -800.f;
-						player.grounded = false;
-						player.setJump();
-					}
-				}
-			}
-
-			// KeyReleased events
-			if (const auto* keyReleased = event->getIf<Event::KeyReleased>()) {
-				if (keyReleased->code == Keyboard::Key::E) {
-					pick_up_key_buffer = true;
-				}
-			}
-		}
+		handleEvents(window, player, box, control_speed, pick_up_key_buffer, grid_position, tiles, tile_size);
 
 		// Animation state change
 		if ((!Keyboard::isKeyPressed(Keyboard::Key::D) && !Keyboard::isKeyPressed(Keyboard::Key::A))) {
