@@ -48,7 +48,7 @@ void handleKeyPressed( // We have to take in all the variables from the old code
 void handleKeyReleased(
 	const sf::Event::KeyReleased& keyReleased,
 	bool& pick_up_key_buffer
-) {
+) { // This function takes in a KeyReleased event and the pick up buffer
 	if (keyReleased.code == sf::Keyboard::Key::E) {
 		pick_up_key_buffer = true;
 	}
@@ -58,14 +58,15 @@ void handleMousePressed(
 	const sf::Event::MouseButtonPressed& mousePressed,
 	const sf::Vector2f& grid_position,
 	std::vector<Tile>& tiles,
-	float tile_size
+	float tile_size,
+	Texture& tile_sprite
 ) {
 	if (mousePressed.button != sf::Mouse::Button::Left)
 		return;
 
 	bool tile_already_exists = false;
 
-	for (const auto& tile : tiles) {
+	for (const auto& tile : tiles) { // This allows us to loop through all the tiles
 		if (tile.sprite.getPosition() == grid_position) {
 			tile_already_exists = true;
 			break;
@@ -76,10 +77,11 @@ void handleMousePressed(
 		grid_position.x >= 0.f &&
 		grid_position.y >= 0.f &&
 		grid_position.x < 1080.f &&
-		grid_position.y < 640.f;
+		grid_position.y < 640.f; // This bool just tests to see if the tile we are adding is in the window
 
 	if (!tile_already_exists && inside_window) { // emplace_back() just adds a new tile to the tiles list.
 		tiles.emplace_back(
+			tile_sprite,
 			grid_position.x,
 			grid_position.y,
 			tile_size,
@@ -88,7 +90,7 @@ void handleMousePressed(
 	}
 }
 
-void handleEvents(
+void handleEvents( // This is the center of all events
 	sf::RenderWindow& window,
 	Player& player,
 	PhysicsObject& box,
@@ -96,7 +98,8 @@ void handleEvents(
 	bool& pick_up_key_buffer,
 	const sf::Vector2f& grid_position,
 	std::vector<Tile>& tiles,
-	float tile_size
+	float tile_size,
+	Texture& tile_sprite
 ) {
 	while (const std::optional event = window.pollEvent()) {
 		if (event->is<sf::Event::Closed>()) {
@@ -106,14 +109,20 @@ void handleEvents(
 		if (const auto* mousePressed =
 			event->getIf<sf::Event::MouseButtonPressed>()) {
 
-			handleMousePressed(*mousePressed, grid_position, tiles, tile_size);
+			handleMousePressed(
+				*mousePressed, // Uses the aformentioned mousePressed event
+				grid_position,
+				tiles,
+				tile_size,
+				tile_sprite
+			);
 		}
 
 		if (const auto* keyPressed =
 			event->getIf<sf::Event::KeyPressed>()) {
 
 			handleKeyPressed(
-				*keyPressed,
+				*keyPressed, // Uses the aformentioned keyPressed event
 				player,
 				control_speed,
 				pick_up_key_buffer,
@@ -129,6 +138,19 @@ void handleEvents(
 	}
 }
 
+void load_textures(
+	std::vector<Texture>& textures,
+	std::vector<String>& filenames
+) {
+	for (int i = 0; i < textures.size(); i++) { // Just looping through the texture size and getting filenames
+		String full_path = "assets/" + filenames[i] + ".png";
+
+		if (!textures[i].loadFromFile(full_path.toAnsiString())) { // I have no clue what toAnsiString is but it converts strings to system paths
+			std::cout << "Some texture loading error occured!";
+		}
+	}
+}
+
 int main() {
 	
 	// Initialization of important runtime variables
@@ -136,29 +158,25 @@ int main() {
 	RenderWindow window(VideoMode({ 1080, 640 }), "Tideline");
 	Clock clock;
 
-	Texture player_sprite_sheet;
-	Texture box_sprite;
-	Texture grass_tile_sprite;
+	std::vector<Texture> textures(3);
+	std::vector<String> filenames = {
+		"player_sprite_sheet",
+		"box_sprite",
+		"grass_tile_sprite"
+	};
+
+	load_textures(textures, filenames);
 
 	bool pick_up_key_buffer = true;
 
-	if (!player_sprite_sheet.loadFromFile("assets/player_sprite_sheet.png"))
-		return -1;
-	
-	if (!box_sprite.loadFromFile("assets/package.png"))
-		return -1;
-
-	if (!box_sprite.loadFromFile("assets/grass.png"))
-		return -1;
-
-	Player player(player_sprite_sheet, 640, 300);
+	Player player(textures[0], 640, 300);
 	player.setIdle();
 
-	PhysicsObject box(box_sprite, 300.f, 100.f, 52.f, 40.f);
+	PhysicsObject box(textures[1], 300.f, 100.f, 52.f, 40.f);
 
 	Vector2f control_speed(0.0f, 0.0f);
 	std::vector<Tile> tiles;
-	tiles.emplace_back(0.f, 640.f, 1080.f, 64.f);
+	tiles.emplace_back(textures[2], 0.f, 640.f, 1080.f, 64.f); // basic ground
 
 	float tile_size = 64.f;
 	RectangleShape tile_preview({ 64.f, 64.f });
@@ -183,7 +201,7 @@ int main() {
 
 		tile_preview.setPosition(grid_position);
 
-		handleEvents(window, player, box, control_speed, pick_up_key_buffer, grid_position, tiles, tile_size);
+		handleEvents(window, player, box, control_speed, pick_up_key_buffer, grid_position, tiles, tile_size, textures[2]);
 
 		// Animation state change
 		if ((!Keyboard::isKeyPressed(Keyboard::Key::D) && !Keyboard::isKeyPressed(Keyboard::Key::A))) {

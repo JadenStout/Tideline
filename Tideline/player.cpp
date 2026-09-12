@@ -1,7 +1,11 @@
 #include "Player.h"
 #include <iostream>
 
-Player::Player(const Texture& sprite_sheet, float x, float y): sprite(sprite_sheet) {
+Player::Player(
+	const Texture& sprite_sheet,
+	float x,
+	float y
+): sprite(sprite_sheet) {
 	// Initialized variables for the player
 	position = Vector2f(x, y);
 	velocity = Vector2f(0.f, 0.f);
@@ -16,7 +20,11 @@ Player::Player(const Texture& sprite_sheet, float x, float y): sprite(sprite_she
 	pick_up_range = 20;
 }
 
-void Player::update(PhysicsObject& entity ,float delta_time, const std::vector<Tile>& tiles) {
+void Player::update(
+	PhysicsObject& entity
+	,float delta_time,
+	const std::vector<Tile>& tiles
+) {
 	// Gravity is Universally 2000.f * delta_time
 	updateBox(entity);
 	velocity.y += 2000.f * delta_time;
@@ -84,7 +92,10 @@ void Player::update(PhysicsObject& entity ,float delta_time, const std::vector<T
 
 	sprite.setPosition(position);
 }
-void Player::move(float x, float y) {
+void Player::move(
+	float x,
+	float y
+) {
 	// Moves the player
 	position.x += x;
 	position.y += y;

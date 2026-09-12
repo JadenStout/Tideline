@@ -6,7 +6,14 @@ using namespace sf;
 class Tile
 {
 public:
-	Tile(const Texture& texture, float x, float y, float w, float h);
+	Tile(
+		const Texture&
+		texture,
+		float x,
+		float y,
+		float w,
+		float h
+	);
 
 	void update(float delta_time);
 	void draw(RenderWindow& window);

@@ -1,6 +1,12 @@
 #include "PhysicsObject.h"
 
-PhysicsObject::PhysicsObject(const Texture& texture, float x, float y, float w, float h):
+PhysicsObject::PhysicsObject(
+	const Texture& texture,
+	float x, 
+	float y,
+	float w,
+	float h
+):
 	in_inventory(false),
 	position(x, y),
 	velocity(0.f, 0.f),
@@ -16,7 +22,10 @@ PhysicsObject::PhysicsObject(const Texture& texture, float x, float y, float w, 
 	inventory_offset_y = -10;
 }
 
-void PhysicsObject::update(float delta_time, const std::vector<Tile>& tiles) {
+void PhysicsObject::update(
+	float delta_time,
+	const std::vector<Tile>& tiles
+) {
 	// As seen in Player.cpp comments universal gravity is 2000.f * delta_time
 	if (!in_inventory)
 		velocity.y += 2000.f * delta_time;

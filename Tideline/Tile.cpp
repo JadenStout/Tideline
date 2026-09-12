@@ -1,6 +1,12 @@
 #include "Tile.h"
 
-Tile::Tile(const Texture& texture, float x, float y, float w, float h) : sprite(texture) {
+Tile::Tile(
+	const Texture& texture,
+	float x,
+	float y,
+	float w,
+	float h
+) : sprite(texture) {
 	collisionRect.position = Vector2f(x, y);
 	collisionRect.size = Vector2f(w, h);
 	sprite.setPosition(collisionRect.position);
@@ -8,6 +14,7 @@ Tile::Tile(const Texture& texture, float x, float y, float w, float h) : sprite(
 }
 
 void Tile::update(float delta_time) {
+	sprite.setPosition(collisionRect.position);
 	collisionRect.position = position;
 }
 
