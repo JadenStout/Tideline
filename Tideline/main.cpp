@@ -138,6 +138,7 @@ int main() {
 
 	Texture player_sprite_sheet;
 	Texture box_sprite;
+	Texture grass_tile_sprite;
 
 	bool pick_up_key_buffer = true;
 
@@ -145,6 +146,9 @@ int main() {
 		return -1;
 	
 	if (!box_sprite.loadFromFile("assets/package.png"))
+		return -1;
+
+	if (!box_sprite.loadFromFile("assets/grass.png"))
 		return -1;
 
 	Player player(player_sprite_sheet, 640, 300);
