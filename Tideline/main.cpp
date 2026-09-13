@@ -96,20 +96,26 @@ int main() {
 	// Initialization of important runtime variables
 
 	// Window and runtime variables
-	RenderWindow window(VideoMode({ 1080, 640 }), "Tideline");
+	RenderWindow window(VideoMode({ 640, 896 }), "Tideline");
 	Clock clock;
 
 	View camera = window.getDefaultView();
 
 	// Texture variables
-	std::vector<Texture> textures(6);
+	std::vector<Texture> textures(12);
 	std::vector<String> filenames = {
 		"player_sprite_sheet",
 		"box_sprite",
 		"grass_tile_sprite",
 		"dirt_tile_sprite",
 		"dirt_back_tile_sprite",
-		"sign_sprite"
+		"sign_sprite",
+		"grass_back_TL",
+		"grass_back_T",
+		"grass_back_TR",
+		"grass_back_L",
+		"grass_back_M",
+		"grass_back_R"
 	};
 
 	loadTextures(textures, filenames);
@@ -147,6 +153,7 @@ int main() {
 
 	// State management variables
 	int current_state_index = 0;
+	int current_layer = 0;
 
 	// Main runtime loop
 	while (window.isOpen()) {
@@ -157,10 +164,17 @@ int main() {
 
 		FloatRect player_bounds = player.sprite.getGlobalBounds();
 
-		camera.setCenter({
+		sf::Vector2f targetCenter = {
 			player_bounds.position.x + player_bounds.size.x / 2.f,
 			player_bounds.position.y + player_bounds.size.y / 2.f
-		});
+		};
+
+		sf::Vector2f currentCenter = camera.getCenter();
+
+		float cameraSpeed = 5.f; // smaller = more lag, larger = snappier
+		float amount = std::min(cameraSpeed * delta_time, 1.f);
+
+		camera.setCenter(currentCenter + (targetCenter - currentCenter) * amount);
 
 		Vector2f mouse_position = Vector2f(Mouse::getPosition(window).x, Mouse::getPosition(window).y);
 
@@ -195,16 +209,31 @@ int main() {
 						if (ui.getButton(1).isClicked(mouse_position)) {
 							tile_texture_index = 2;
 							std::cout << "\nbutton 1 pressed";
-						}
-						else if (ui.getButton(2).isClicked(mouse_position)) {
+						} else if (ui.getButton(2).isClicked(mouse_position)) {
 							tile_texture_index = 3;
 							std::cout << "\nbutton 2 pressed";
-						}
-						else if (ui.getButton(3).isClicked(mouse_position)) {
+						} else if (ui.getButton(3).isClicked(mouse_position)) {
 							tile_texture_index = 4;
 							std::cout << "\nbutton 3 pressed";
-						}
-						else {
+						} else if (ui.getButton(4).isClicked(mouse_position)) {
+							tile_texture_index = 6;
+							std::cout << "\nbutton 4 pressed";
+						} else if (ui.getButton(5).isClicked(mouse_position)) {
+							tile_texture_index = 7;
+							std::cout << "\nbutton 5 pressed";
+						} else if (ui.getButton(6).isClicked(mouse_position)) {
+							tile_texture_index = 8;
+							std::cout << "\nbutton 6 pressed";
+						} else if (ui.getButton(7).isClicked(mouse_position)) {
+							tile_texture_index = 9;
+							std::cout << "\nbutton 7 pressed";
+						} else if (ui.getButton(8).isClicked(mouse_position)) {
+							tile_texture_index = 10;
+							std::cout << "\nbutton 8 pressed";
+						} else if (ui.getButton(9).isClicked(mouse_position)) {
+							tile_texture_index = 11;
+							std::cout << "\nbutton 9 pressed";
+						} else {
 							newTile(tiles, grid_position, textures[tile_texture_index], tile_size, tile_texture_index); // Replace 2 with an index of what tile we want
 						}
 					}
@@ -273,7 +302,6 @@ int main() {
 			if (!player.jump_animation_playing)
 				player.setIdle();
 		}
-
 
 		window.clear(Color(152, 202, 212));
 

@@ -14,27 +14,15 @@ Ui::Ui(std::vector<Texture>& textures) {
 		Vector2f(0.f, 0.f),
 		Vector2f(8.f, 8.f)
 	);
-	buttons.emplace_back(
-		textures[2],
-		mainFont,
-		"",
-		Vector2f(0.f, 0.f),
-		Vector2f(2.f, 2.f)
-	);
-	buttons.emplace_back(
-		textures[3],
-		mainFont,
-		"",
-		Vector2f(64.f, 0.f),
-		Vector2f(2.f, 2.f)
-	);
-	buttons.emplace_back(
-		textures[4],
-		mainFont,
-		"",
-		Vector2f(128.f, 0.f),
-		Vector2f(2.f, 2.f)
-	);
+	buttons.emplace_back(textures[2], mainFont, "", Vector2f(0.f * 64.f, 0.f), Vector2f(2.f, 2.f));
+	buttons.emplace_back(textures[3], mainFont, "", Vector2f(1.f * 64.f, 0.f), Vector2f(2.f, 2.f));
+	buttons.emplace_back(textures[4], mainFont, "", Vector2f(2.f * 64.f, 0.f), Vector2f(2.f, 2.f));
+	buttons.emplace_back(textures[6], mainFont, "", Vector2f(3.f * 64.f, 0.f), Vector2f(2.f, 2.f));
+	buttons.emplace_back(textures[7], mainFont, "", Vector2f(4.f * 64.f, 0.f), Vector2f(2.f, 2.f));
+	buttons.emplace_back(textures[8], mainFont, "", Vector2f(5.f * 64.f, 0.f), Vector2f(2.f, 2.f));
+	buttons.emplace_back(textures[9], mainFont, "", Vector2f(6.f * 64.f, 0.f), Vector2f(2.f, 2.f));
+	buttons.emplace_back(textures[10], mainFont, "", Vector2f(7.f * 64.f, 0.f), Vector2f(2.f, 2.f));
+	buttons.emplace_back(textures[11], mainFont, "", Vector2f(8.f * 64.f, 0.f), Vector2f(2.f, 2.f));
 }
 
 void Ui::update(Vector2f mouse_position, int current_state_index) {

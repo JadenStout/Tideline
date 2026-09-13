@@ -20,4 +20,3 @@ private:
 	Font mainFont;
 	std::vector<Button> buttons;
 };
-
