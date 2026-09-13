@@ -23,7 +23,6 @@
     <ClInclude Include="main.h" />
     <ClInclude Include="PhysicsObject.h" />
     <ClInclude Include="Player.h" />
-    <ClInclude Include="PlayState.h" />
     <ClInclude Include="Tile.h" />
     <ClInclude Include="Ui.h" />
   </ItemGroup>

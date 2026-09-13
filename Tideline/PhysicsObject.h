@@ -13,14 +13,17 @@ public:
 	void updateCollisionBox();
 	void draw(RenderWindow& window);
 
+	// Inventory variables
 	bool in_inventory;
 	float inventory_offset_x;
 	float inventory_offset_y;
 
+	// Physics related variables
 	Vector2f velocity;
 	Sprite sprite;
 	Vector2f position;
 
+	// Collision variables
 	bool grounded = false;
 
 	FloatRect collision_box;

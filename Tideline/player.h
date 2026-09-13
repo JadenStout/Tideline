@@ -23,6 +23,7 @@ public :
 	void setJump();
 	void setIdle();
 
+	// Animation Variables
 	bool jump_animation_playing = false;
 
 	int frames;
@@ -33,15 +34,18 @@ public :
 	Vector2i frame_pos;
 	Vector2i frame_size;
 
+	// Physics Variables
 	Vector2f velocity;
 	Sprite sprite;
 	Vector2f position;
 
+	// Collision Variables
 	bool grounded = false;
 
 	FloatRect collision_box;
 	Vector2f collision_size = Vector2f(26*2.f, 38*2.f);
 
+	// Inventory Variables
 	int pick_up_range;
 
 };

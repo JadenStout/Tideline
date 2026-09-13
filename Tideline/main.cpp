@@ -36,7 +36,7 @@ void newTile(std::vector<Tile>& tiles, Vector2f grid_position, Texture& texture,
 
 	bool inside_window = true;
 
-	if (!tile_already_exists && inside_window) { // emplace_back() just adds a new tile to the tiles list.
+	if (!tile_already_exists && inside_window) { // Emplace_back() just adds a new tile to the tiles list.
 		tiles.emplace_back(
 			texture,
 			grid_position.x,
@@ -50,7 +50,7 @@ void newTile(std::vector<Tile>& tiles, Vector2f grid_position, Texture& texture,
 
 void deleteTile(std::vector<Tile>& tiles, Vector2f mouse_position) {
 	for (auto tile = tiles.begin(); tile != tiles.end(); ++tile) {
-		if (tile->sprite.getGlobalBounds().contains(mouse_position)) {
+		if (tile->sprite.getGlobalBounds().contains(mouse_position)) { // Kind of self explanatory we just find the tile under the mouse and delete it
 			tiles.erase(tile);
 			return;
 		}
@@ -63,9 +63,9 @@ void saveLevel(std::vector<Tile>& tiles, String filename) {
 	if (!file.is_open())
 		return;
 
-	file << tiles.size() << '\n';
+	file << tiles.size() << '\n'; // Adds the tile count to the list first
 
-	for (const Tile& tile : tiles) {
+	for (const Tile& tile : tiles) { // Saves all the tiles
 		tile.save(file);
 	}
 }
@@ -74,10 +74,10 @@ std::vector<Tile> loadLevel(const std::vector<Texture>& textures, String filenam
 	std::vector<Tile> tiles;
 	std::ifstream file(filename.toAnsiString());
 
-	int tile_count;
+	int tile_count; // Gets tile count
 	file >> tile_count;
 
-	for (int i = 0; i < tile_count; i++) {
+	for (int i = 0; i < tile_count; i++) { // Uses tile count to loop through lines of the file
 		int texture_id;
 		float x, y, w, h;
 
@@ -171,7 +171,7 @@ int main() {
 
 		sf::Vector2f currentCenter = camera.getCenter();
 
-		float cameraSpeed = 5.f; // smaller = more lag, larger = snappier
+		float cameraSpeed = 5.f; // Smaller = more lag, larger = snappier
 		float amount = std::min(cameraSpeed * delta_time, 1.f);
 
 		camera.setCenter(currentCenter + (targetCenter - currentCenter) * amount);
@@ -181,7 +181,7 @@ int main() {
 		if (current_state_index == 1)
 			window.setView(camera);
 
-		Vector2f mouse_world = window.mapPixelToCoords(Mouse::getPosition(window));
+		Vector2f mouse_world = window.mapPixelToCoords(Mouse::getPosition(window)); // Sets mouse position to world view 
 
 		Vector2f grid_position(
 			std::floor(mouse_world.x / tile_size) * tile_size,
@@ -306,10 +306,10 @@ int main() {
 		window.clear(Color(152, 202, 212));
 
 		// Update and drawing
-		if (current_state_index == 0) {
+		if (current_state_index == 0) { // State 0 or the splash screen
 			ui.update(mouse_world, current_state_index);
 			ui.draw(window, current_state_index);
-		} else if (current_state_index == 1) {
+		} else if (current_state_index == 1) { // State 1 the game state
 			player.velocity.x = control_speed.x;
 			player.update(box, delta_time, tiles);
 			player.animate(delta_time);

@@ -22,6 +22,7 @@ public:
 	void draw(RenderWindow& window);
 	void save(std::ostream& file) const;
 
+	// Physics and collision variables
 	Vector2f velocity;
 	Vector2f position;
 	Sprite sprite;

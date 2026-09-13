@@ -135,7 +135,7 @@ void Player::updateCollisionBox() {
 }
 
 void Player::updateBox(PhysicsObject& entity) {
-	// updates the boxes position based off of variables in the PhysicsObejct class
+	// Updates the boxes position based off of variables in the PhysicsObejct class
 	if (!entity.in_inventory)
 		return;
 

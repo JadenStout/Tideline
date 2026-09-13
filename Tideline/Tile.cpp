@@ -14,7 +14,7 @@ Tile::Tile(
 	sprite.setScale(Vector2f(2.f, 2.f));
 }
 
-void Tile::update(float delta_time) {
+void Tile::update(float delta_time) { // Updates the tiles collision rect
 	sprite.setPosition(collisionRect.position);
 	collisionRect.position = position;
 }
@@ -23,7 +23,7 @@ void Tile::draw(RenderWindow& window) {
 	window.draw(sprite);
 }
 
-void Tile::save(std::ostream& file) const {
+void Tile::save(std::ostream& file) const { // Opens a file and saves all the data from the Tile to the File
 	file << texture_id << ' '
 		<< collisionRect.position.x << ' '
 		<< collisionRect.position.y << ' '

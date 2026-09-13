@@ -14,6 +14,8 @@ Ui::Ui(std::vector<Texture>& textures) {
 		Vector2f(0.f, 0.f),
 		Vector2f(8.f, 8.f)
 	);
+
+	// Please look at the un-holy obelisk of repeated code (I will fix this dont worry)
 	buttons.emplace_back(textures[2], mainFont, "", Vector2f(0.f * 64.f, 0.f), Vector2f(2.f, 2.f));
 	buttons.emplace_back(textures[3], mainFont, "", Vector2f(1.f * 64.f, 0.f), Vector2f(2.f, 2.f));
 	buttons.emplace_back(textures[4], mainFont, "", Vector2f(2.f * 64.f, 0.f), Vector2f(2.f, 2.f));
@@ -26,11 +28,11 @@ Ui::Ui(std::vector<Texture>& textures) {
 }
 
 void Ui::update(Vector2f mouse_position, int current_state_index) {
-	if (current_state_index == 0) {
+	if (current_state_index == 0) { // Only update the first button on splash screen
 		buttons[0].update(mouse_position);
 	}
 	else {
-		for (std::size_t i = 1; i < buttons.size(); i++) {
+		for (std::size_t i = 1; i < buttons.size(); i++) { // We start at 1 because we want to skip the first button
 			buttons[i].update(mouse_position);
 		}
 	}
@@ -39,8 +41,8 @@ void Ui::update(Vector2f mouse_position, int current_state_index) {
 void Ui::draw(RenderWindow& window, int current_state_index) {
 
 	if (current_state_index == 0) {
-		Vector2f sprite_size = Vector2f(buttons[0].sprite.getGlobalBounds().size.x, buttons[0].sprite.getGlobalBounds().size.y);
-		buttons[0].sprite.setPosition(Vector2f(window.getSize().x / 2.f - sprite_size.x / 2.f, window.getSize().y / 2.f - sprite_size.y / 2.f));
+		Vector2f sprite_size = Vector2f(buttons[0].sprite.getGlobalBounds().size.x, buttons[0].sprite.getGlobalBounds().size.y); // Gets the sprites size and seperates it
+		buttons[0].sprite.setPosition(Vector2f(window.getSize().x / 2.f - sprite_size.x / 2.f, window.getSize().y / 2.f - sprite_size.y / 2.f)); // Uses that to re alighn the button
 		buttons[0].draw(window);
 	}
 	else {

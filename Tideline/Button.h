@@ -4,7 +4,7 @@
 
 using namespace sf;
 
-class Button
+class Button // Just the button class the Ui is the wrapper for this class
 {
 public:
 	Button(const Texture& texture, const Font& font, const String& label, const Vector2f& position, const Vector2f& size);
@@ -15,6 +15,6 @@ public:
 	Sprite sprite;
 
 private:
-	Text text;
+	Text text; // We dont let other things access the text of the button its not neccesary
 };
 
