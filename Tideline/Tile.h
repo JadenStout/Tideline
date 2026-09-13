@@ -1,6 +1,8 @@
 #pragma once
-
 #include <SFML/Graphics.hpp>
+#include <ostream>
+#include <istream>
+
 using namespace sf;
 
 class Tile
@@ -12,14 +14,18 @@ public:
 		float x,
 		float y,
 		float w,
-		float h
+		float h,
+		int texture_id
 	);
 
 	void update(float delta_time);
 	void draw(RenderWindow& window);
+	void save(std::ostream& file) const;
 
 	Vector2f velocity;
 	Vector2f position;
 	Sprite sprite;
 	FloatRect collisionRect;
+
+	int texture_id;
 };

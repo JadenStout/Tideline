@@ -1,0 +1,69 @@
+#include "Ui.h"
+#include <iostream>
+
+Ui::Ui(std::vector<Texture>& textures) {
+	if (!mainFont.openFromFile("assets/font.ttf")) {
+		std::cout << "Could not open the requested font!";
+	}
+
+	// Emplace buttons here
+	buttons.emplace_back(
+		textures[5],
+		mainFont,
+		"Play",
+		Vector2f(0.f, 0.f),
+		Vector2f(8.f, 8.f)
+	);
+	buttons.emplace_back(
+		textures[2],
+		mainFont,
+		"",
+		Vector2f(0.f, 0.f),
+		Vector2f(2.f, 2.f)
+	);
+	buttons.emplace_back(
+		textures[3],
+		mainFont,
+		"",
+		Vector2f(64.f, 0.f),
+		Vector2f(2.f, 2.f)
+	);
+	buttons.emplace_back(
+		textures[4],
+		mainFont,
+		"",
+		Vector2f(128.f, 0.f),
+		Vector2f(2.f, 2.f)
+	);
+}
+
+void Ui::update(Vector2f mouse_position, int current_state_index) {
+	if (current_state_index == 0) {
+		buttons[0].update(mouse_position);
+	}
+	else {
+		for (std::size_t i = 1; i < buttons.size(); i++) {
+			buttons[i].update(mouse_position);
+		}
+	}
+}
+
+void Ui::draw(RenderWindow& window, int current_state_index) {
+
+	if (current_state_index == 0) {
+		Vector2f sprite_size = Vector2f(buttons[0].sprite.getGlobalBounds().size.x, buttons[0].sprite.getGlobalBounds().size.y);
+		buttons[0].sprite.setPosition(Vector2f(window.getSize().x / 2.f - sprite_size.x / 2.f, window.getSize().y / 2.f - sprite_size.y / 2.f));
+		buttons[0].draw(window);
+	}
+	else {
+		if (!tile_selection_screen)
+			return;
+		for (std::size_t i = 1; i < buttons.size(); i++) {
+			buttons[i].draw(window);
+		}
+	}
+}
+
+Button& Ui::getButton(int index) {
+	return buttons[index];
+}

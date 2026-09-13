@@ -5,8 +5,9 @@ Tile::Tile(
 	float x,
 	float y,
 	float w,
-	float h
-) : sprite(texture) {
+	float h,
+	int texture_id
+) : sprite(texture), texture_id(texture_id) {
 	collisionRect.position = Vector2f(x, y);
 	collisionRect.size = Vector2f(w, h);
 	sprite.setPosition(collisionRect.position);
@@ -20,4 +21,12 @@ void Tile::update(float delta_time) {
 
 void Tile::draw(RenderWindow& window) {
 	window.draw(sprite);
+}
+
+void Tile::save(std::ostream& file) const {
+	file << texture_id << ' '
+		<< collisionRect.position.x << ' '
+		<< collisionRect.position.y << ' '
+		<< collisionRect.size.x << ' '
+		<< collisionRect.size.y << '\n';
 }
